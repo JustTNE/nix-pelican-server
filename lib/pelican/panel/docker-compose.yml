@@ -1,0 +1,59 @@
+x-common:
+  panel:
+    &panel-environment
+    APP_URL: "https://${fqdn}"
+    APP_DEBUG: "false"
+    APP_ENV: "production"
+    TRUSTED_PROXIES: "10.1.0.1"
+    CACHE_STORE: "redis"
+    SESSION_DRIVER: "redis"
+    QUEUE_CONNECTION: "database"
+    REDIS_HOST: "cache"
+    OAUTH_AUTHENTIK_ENABLED: ${OAUTH_AUTHENTIK_ENABLED:-false}
+    OAUTH_AUTHENTIK_CLIENT_ID: "${OAUTH_AUTHENTIK_CLIENT_ID}"
+    OAUTH_AUTHENTIK_CLIENT_SECRET: "${OAUTH_AUTHENTIK_CLIENT_SECRET}"
+    OAUTH_AUTHENTIK_BASE_URL: "${OAUTH_AUTHENTIK_BASE_URL}"
+
+  mail:
+    &mail-environment
+    MAIL_DRIVER: "log"
+
+#
+# ------------------------------------------------------------------------------------------
+# DANGER ZONE BELOW
+#
+# The remainder of this file likely does not need to be changed. Please only make modifications
+# below if you understand what you are doing.
+#
+
+services:
+  panel:
+    image: ghcr.io/pelican-dev/panel:latest
+    restart: always
+    networks:
+      default:
+        ipv4_address: 10.1.0.2
+    ports:
+      - "127.0.0.1:${port}:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./panel:/pelican-data
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    environment:
+      <<: [*panel-environment, *mail-environment]
+      XDG_DATA_HOME: /pelican-data
+  cache:
+    image: redis:alpine
+    networks:
+      default:
+        ipv4_address: 10.1.0.3
+    restart: always
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.1.0.0/24
+    driver_opts:
+      com.docker.network.bridge.name: br-pelican

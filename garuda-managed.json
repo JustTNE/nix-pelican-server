@@ -1,0 +1,13 @@
+{
+  "installedVersion": 2,
+  "version": 2,
+  "hostname": "[FIXME_hostname_here]",
+  "v2": {
+    "auto": {
+      "uuid": "[FIXME_UUID_HERE]",
+      "hardware": {
+        "virt": "kvm"
+      }
+    }
+  }
+}

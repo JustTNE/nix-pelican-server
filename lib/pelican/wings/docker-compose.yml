@@ -1,0 +1,21 @@
+services:
+  wings:
+    image: ghcr.io/pelican-dev/wings:latest
+    restart: always
+    network_mode: host
+    tty: true
+    environment:
+      TZ: "UTC"
+      WINGS_UID: 988
+      WINGS_GID: 988
+      WINGS_USERNAME: pelican
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "/var/lib/docker/containers/:/var/lib/docker/containers/"
+      - "./data/etc:/etc/pelican/"
+      - "${etc}:${etc}"
+      - "${data}:${data}"
+      - "./data/log:/var/log/pelican/"
+      - "/tmp/pelican/:/tmp/pelican/"
+      - "${certs}:/certs/"
+      - "./config.yaml:/etc/pelican/config.yml"
